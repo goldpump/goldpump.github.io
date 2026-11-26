@@ -558,7 +558,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);background:var(--bg2);pa
 
   <section id="giftcards">
     <div class="sec-head"><div><h2>Gift cards &amp; memberships</h2><p>Wallet top-ups, PS Plus and Gold Pump gift cards — codes delivered instantly.</p></div>
-      <div class="tabs" id="giftTabs"><button class="on" data-gt="psn">PSN Wallet</button><button data-gt="plus">PS Plus</button><button data-gt="gp">Gold Pump</button></div></div>
+      <div class="tabs" id="giftTabs"><button class="on" data-gt="psn">PSN USA</button><button data-gt="plus">PS Plus</button><button data-gt="gp">Gold Pump</button></div></div>
     <div class="gsale"><span class="bolt-s"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span><b>10% off every gift card &amp; membership</b><span class="gs-t">Ends in <b id="gh">00</b>:<b id="gm">59</b>:<b id="gs">59</b></span></div>
     <div class="gifts" id="gifts"></div>
   </section>
@@ -738,18 +738,18 @@ const DELUXE = 8.000;
 const VAT = 0.10;
 const PROMOS = {GOLD10:{pct:.10,label:'GOLD10 · 10% off'}, BLACKFRIDAY:{pct:.15,label:'BLACKFRIDAY · 15% off'}};
 const GIFTS = [
-  {id:'psn10', kind:'psn', v:'$10', price:3.900, label:'PSN Wallet Top-Up', note:'Bahrain account · USD wallet'},
-  {id:'psn20', kind:'psn', v:'$20', price:7.700, label:'PSN Wallet Top-Up', note:'Bahrain account · USD wallet'},
-  {id:'psn30', kind:'psn', v:'$30', price:11.500, label:'PSN Wallet Top-Up', note:'Bahrain account · USD wallet'},
-  {id:'psn50', kind:'psn', v:'$50', price:19.200, label:'PSN Wallet Top-Up', note:'Bahrain account · USD wallet', hot:1},
-  {id:'psn75', kind:'psn', v:'$75', price:28.700, label:'PSN Wallet Top-Up', note:'Bahrain account · USD wallet'},
-  {id:'psn100',kind:'psn', v:'$100',price:38.200, label:'PSN Wallet Top-Up', note:'Bahrain account · USD wallet'},
-  {id:'ess1',  kind:'plus',tier:'Essential',v:'1 Month',  price:2.900, label:'PS Plus Essential', note:'Online multiplayer · monthly games'},
-  {id:'ess12', kind:'plus',tier:'Essential',v:'12 Months',price:22.900,label:'PS Plus Essential', note:'Online multiplayer · monthly games', hot:1},
-  {id:'ext3',  kind:'plus',tier:'Extra',    v:'3 Months', price:15.500,label:'PS Plus Extra',     note:'+ Game Catalog of 400+ titles'},
-  {id:'ext12', kind:'plus',tier:'Extra',    v:'12 Months',price:37.500,label:'PS Plus Extra',     note:'+ Game Catalog of 400+ titles'},
-  {id:'pre3',  kind:'plus',tier:'Premium',  v:'3 Months', price:18.900,label:'PS Plus Premium',   note:'+ Classics, trials & cloud streaming'},
-  {id:'pre12', kind:'plus',tier:'Premium',  v:'12 Months',price:45.000,label:'PS Plus Premium',   note:'+ Classics, trials & cloud streaming'},
+  {id:'psn10', kind:'psn', v:'$10', price:3.900, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
+  {id:'psn20', kind:'psn', v:'$20', price:7.700, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
+  {id:'psn30', kind:'psn', v:'$30', price:11.500, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
+  {id:'psn50', kind:'psn', v:'$50', price:19.200, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store', hot:1},
+  {id:'psn75', kind:'psn', v:'$75', price:28.700, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
+  {id:'psn100',kind:'psn', v:'$100',price:38.200, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
+  {id:'ess1',  kind:'plus',tier:'Essential',v:'1 Month',  price:2.900, label:'PS Plus USA Essential', note:'USA account · Online multiplayer & monthly games'},
+  {id:'ess12', kind:'plus',tier:'Essential',v:'12 Months',price:22.900,label:'PS Plus USA Essential', note:'USA account · Online multiplayer & monthly games', hot:1},
+  {id:'ext3',  kind:'plus',tier:'Extra',    v:'3 Months', price:15.500,label:'PS Plus USA Extra',     note:'USA account · Game Catalog of 400+ titles'},
+  {id:'ext12', kind:'plus',tier:'Extra',    v:'12 Months',price:37.500,label:'PS Plus USA Extra',     note:'USA account · Game Catalog of 400+ titles'},
+  {id:'pre3',  kind:'plus',tier:'Premium',  v:'3 Months', price:18.900,label:'PS Plus USA Premium',   note:'USA account · Classics, trials & cloud'},
+  {id:'pre12', kind:'plus',tier:'Premium',  v:'12 Months',price:45.000,label:'PS Plus USA Premium',   note:'USA account · Classics, trials & cloud'},
   {id:'gp5',   kind:'gp',v:'5', price:5,  label:'Gold Pump Gift Card', note:'Spend on anything in store', bg:'linear-gradient(135deg,#2a2a33,#121216)'},
   {id:'gp10',  kind:'gp',v:'10', price:10, label:'Gold Pump Gift Card', note:'Spend on anything in store', bg:'linear-gradient(135deg,#3b3b46,#16161b)'},
   {id:'gp25',  kind:'gp',v:'25', price:25, label:'Gold Pump Gift Card', note:'Spend on anything in store', bg:'linear-gradient(135deg,#7a5410,#2a1c04)'},
@@ -1074,8 +1074,8 @@ function revealCode(b){
 /* ================= GIFT CARDS ================= */
 let giftTab='psn';
 function giftArt(x){
-  if(x.kind==='psn') return `<div class="gift psn"><div class="gpat"></div><div class="gtop"><span class="gbrand">PSN<small>WALLET</small></span><span class="greg">BH</span></div><div class="gv">${x.v}</div><div class="gfoot">Digital code · Instant</div></div>`;
-  if(x.kind==='plus'){const [a,b]=TIER[x.tier];return `<div class="gift plus" style="background:linear-gradient(135deg,${b} 0%,${a} 70%)"><div class="gpat"></div><div class="gtop"><span class="gbrand">PS<b style="color:${b};background:${a}">+</b><small>${x.tier.toUpperCase()}</small></span></div><div class="gv" style="font-size:26px">${x.v}</div><div class="gfoot">Membership · Digital code</div></div>`}
+  if(x.kind==='psn') return `<div class="gift psn"><div class="gpat"></div><div class="gtop"><span class="gbrand">PSN<small>WALLET</small></span><span class="greg">USA</span></div><div class="gv">${x.v}</div><div class="gfoot">Digital code · Instant</div></div>`;
+  if(x.kind==='plus'){const [a,b]=TIER[x.tier];return `<div class="gift plus" style="background:linear-gradient(135deg,${b} 0%,${a} 70%)"><div class="gpat"></div><div class="gtop"><span class="gbrand">PS<b style="color:${b};background:${a}">+</b><small>${x.tier.toUpperCase()}</small></span></div><div class="gv" style="font-size:26px">${x.v}</div><div class="gfoot">Membership · USA account</div></div>`}
   return `<div class="gift gpc" style="background:${x.bg};color:${x.dark?'#1c1300':'#fff'}"><div class="gtop"><span class="gbrand" style="gap:8px">${x.dark?'':'<svg viewBox="0 0 40 44" width="20" height="22"><path d="M20 2C20 2 5 18.5 5 28a15 15 0 0 0 30 0C35 18.5 20 2 20 2Z" fill="#f2c14e"/><path d="M16.5 21.5 27.5 28l-11 6.5Z" fill="#1c1300"/></svg>'}GOLD PUMP</span></div><div class="gv">${x.v}<small>BHD</small></div><div class="gfoot">Gift card · Never expires</div></div>`;
 }
 function renderGifts(){
