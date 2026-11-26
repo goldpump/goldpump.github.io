@@ -405,6 +405,11 @@ footer{margin-top:80px;border-top:1px solid var(--line);background:var(--bg2);pa
 .cover.has-photo img.art{filter:saturate(1.1) contrast(1.05)}
 .cover .tint{position:absolute;inset:0;z-index:1}
 .cover.has-photo .ttl{text-shadow:0 2px 18px rgba(0,0,0,.8)}
+/* regions */
+.region-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.region-row .rl{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600;margin-right:4px}
+.region-row .chip{font-size:13px;padding:7px 12px}
+@media(max-width:560px){.region-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.region-row .chip{flex:none}}
 /* gift sale */
 .gsale{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;border-radius:14px;background:linear-gradient(90deg,rgba(255,59,78,.16),rgba(255,138,91,.06));border:1px solid #4a1c20;font-size:14.5px}
 .bolt-s{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ff8a5b,#ff3b4e);display:grid;place-items:center;animation:pulse 1.6s infinite}
@@ -558,8 +563,9 @@ footer{margin-top:80px;border-top:1px solid var(--line);background:var(--bg2);pa
 
   <section id="giftcards">
     <div class="sec-head"><div><h2>Gift cards &amp; memberships</h2><p>Wallet top-ups, PS Plus and Gold Pump gift cards — codes delivered instantly.</p></div>
-      <div class="tabs" id="giftTabs"><button class="on" data-gt="psn">PSN USA</button><button data-gt="plus">PS Plus</button><button data-gt="gp">Gold Pump</button></div></div>
+      <div class="tabs" id="giftTabs"><button class="on" data-gt="psn">PSN Cards</button><button data-gt="plus">PS Plus</button><button data-gt="gp">Gold Pump</button></div></div>
     <div class="gsale"><span class="bolt-s"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span><b>10% off every gift card &amp; membership</b><span class="gs-t">Ends in <b id="gh">00</b>:<b id="gm">59</b>:<b id="gs">59</b></span></div>
+    <div class="region-row" id="regionRow"></div>
     <div class="gifts" id="gifts"></div>
   </section>
 
@@ -737,24 +743,27 @@ const GENRES = ['All genres',...new Set(GAMES.map(g=>g.g))];
 const DELUXE = 8.000;
 const VAT = 0.10;
 const PROMOS = {GOLD10:{pct:.10,label:'GOLD10 · 10% off'}, BLACKFRIDAY:{pct:.15,label:'BLACKFRIDAY · 15% off'}};
-const GIFTS = [
-  {id:'psn10', kind:'psn', v:'$10', price:3.900, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
-  {id:'psn20', kind:'psn', v:'$20', price:7.700, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
-  {id:'psn30', kind:'psn', v:'$30', price:11.500, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
-  {id:'psn50', kind:'psn', v:'$50', price:19.200, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store', hot:1},
-  {id:'psn75', kind:'psn', v:'$75', price:28.700, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
-  {id:'psn100',kind:'psn', v:'$100',price:38.200, label:'PSN USA Gift Card', note:'USA account only · US PlayStation Store'},
-  {id:'ess1',  kind:'plus',tier:'Essential',v:'1 Month',  price:2.900, label:'PS Plus USA Essential', note:'USA account · Online multiplayer & monthly games'},
-  {id:'ess12', kind:'plus',tier:'Essential',v:'12 Months',price:22.900,label:'PS Plus USA Essential', note:'USA account · Online multiplayer & monthly games', hot:1},
-  {id:'ext3',  kind:'plus',tier:'Extra',    v:'3 Months', price:15.500,label:'PS Plus USA Extra',     note:'USA account · Game Catalog of 400+ titles'},
-  {id:'ext12', kind:'plus',tier:'Extra',    v:'12 Months',price:37.500,label:'PS Plus USA Extra',     note:'USA account · Game Catalog of 400+ titles'},
-  {id:'pre3',  kind:'plus',tier:'Premium',  v:'3 Months', price:18.900,label:'PS Plus USA Premium',   note:'USA account · Classics, trials & cloud'},
-  {id:'pre12', kind:'plus',tier:'Premium',  v:'12 Months',price:45.000,label:'PS Plus USA Premium',   note:'USA account · Classics, trials & cloud'},
-  {id:'gp5',   kind:'gp',v:'5', price:5,  label:'Gold Pump Gift Card', note:'Spend on anything in store', bg:'linear-gradient(135deg,#2a2a33,#121216)'},
-  {id:'gp10',  kind:'gp',v:'10', price:10, label:'Gold Pump Gift Card', note:'Spend on anything in store', bg:'linear-gradient(135deg,#3b3b46,#16161b)'},
-  {id:'gp25',  kind:'gp',v:'25', price:25, label:'Gold Pump Gift Card', note:'Spend on anything in store', bg:'linear-gradient(135deg,#7a5410,#2a1c04)'},
-  {id:'gp50',  kind:'gp',v:'50', price:50, label:'Gold Pump Gift Card', note:'Spend on anything in store', bg:'linear-gradient(135deg,#fff1c2,#f2c14e 40%,#c98d16)',dark:1}
-];
+/* PSN regions: face-value currency, BHD per 1 unit of that currency, denominations */
+const REGIONS={
+  US:{n:'USA',         f:'🇺🇸',c:'$',  r:0.376, d:[10,20,30,50,75,100]},
+  GB:{n:'UK',          f:'🇬🇧',c:'£',  r:0.501, d:[10,20,25,50,100]},
+  EU:{n:'Europe',      f:'🇪🇺',c:'€',  r:0.432, d:[10,20,25,50,100]},
+  CA:{n:'Canada',      f:'🇨🇦',c:'CA$',r:0.269, d:[10,20,50,75,100]},
+  SA:{n:'Saudi Arabia',f:'🇸🇦',c:'$',  r:0.376, d:[5,10,20,40,50,100]},
+  AE:{n:'UAE',         f:'🇦🇪',c:'$',  r:0.376, d:[5,10,20,40,50,100]},
+  KW:{n:'Kuwait',      f:'🇰🇼',c:'$',  r:0.376, d:[5,10,20,40,50,100]},
+  QA:{n:'Qatar',       f:'🇶🇦',c:'$',  r:0.376, d:[5,10,20,40,50,100]},
+  BH:{n:'Bahrain',     f:'🇧🇭',c:'$',  r:0.376, d:[5,10,20,40,50,100]},
+  OM:{n:'Oman',        f:'🇴🇲',c:'$',  r:0.376, d:[5,10,20,40,50,100]}
+};
+const PLUS=[['Essential','1 Month',2.900,'Online multiplayer & monthly games'],['Essential','12 Months',22.900,'Online multiplayer & monthly games',1],['Extra','3 Months',15.500,'Game Catalog of 400+ titles'],['Extra','12 Months',37.500,'Game Catalog of 400+ titles'],['Premium','3 Months',18.900,'Classics, trials & cloud'],['Premium','12 Months',45.000,'Classics, trials & cloud']];
+const GIFTS=[];
+Object.entries(REGIONS).forEach(([k,R])=>{
+  R.d.forEach(v=>GIFTS.push({id:`psn-${k}-${v}`,kind:'psn',reg:k,v:R.c+v,price:Math.round(v*R.r*1.035*10)/10,label:`PSN ${R.n} Gift Card`,note:`${R.n} account only · ${R.n} PlayStation Store`,hot:v===50}));
+  PLUS.forEach(([t,v,pr,note,hot])=>GIFTS.push({id:`plus-${k}-${t}-${v.split(' ')[0]}`,kind:'plus',reg:k,tier:t,v,price:pr,label:`PS Plus ${R.n} ${t}`,note:`${R.n} account · ${note}`,hot}));
+});
+[['5','linear-gradient(135deg,#2a2a33,#121216)'],['10','linear-gradient(135deg,#3b3b46,#16161b)'],['25','linear-gradient(135deg,#7a5410,#2a1c04)'],['50','linear-gradient(135deg,#fff1c2,#f2c14e 40%,#c98d16)',1]].forEach(([v,bg,dark])=>GIFTS.push({id:'gp'+v,kind:'gp',v,price:+v,label:'Gold Pump Gift Card',note:'Spend on anything in store',bg,dark}));
+let giftReg=(()=>{try{const r=localStorage.getItem('gp_reg');return REGIONS[r]?r:'US'}catch(e){return 'US'}})();
 GIFTS.forEach(x=>{x.was=x.price;x.price=Math.round(x.price*0.90*1000)/1000});
 const TIER={Essential:['#3a2a05','#f2c14e'],Extra:['#062a2a','#2fd6c4'],Premium:['#1d0b33','#b57bff']};
 
@@ -1074,13 +1083,16 @@ function revealCode(b){
 /* ================= GIFT CARDS ================= */
 let giftTab='psn';
 function giftArt(x){
-  if(x.kind==='psn') return `<div class="gift psn"><div class="gpat"></div><div class="gtop"><span class="gbrand">PSN<small>WALLET</small></span><span class="greg">USA</span></div><div class="gv">${x.v}</div><div class="gfoot">Digital code · Instant</div></div>`;
-  if(x.kind==='plus'){const [a,b]=TIER[x.tier];return `<div class="gift plus" style="background:linear-gradient(135deg,${b} 0%,${a} 70%)"><div class="gpat"></div><div class="gtop"><span class="gbrand">PS<b style="color:${b};background:${a}">+</b><small>${x.tier.toUpperCase()}</small></span></div><div class="gv" style="font-size:26px">${x.v}</div><div class="gfoot">Membership · USA account</div></div>`}
+  if(x.kind==='psn') return `<div class="gift psn"><div class="gpat"></div><div class="gtop"><span class="gbrand">PSN<small>WALLET</small></span><span class="greg">${REGIONS[x.reg].f} ${x.reg==="GB"?"UK":x.reg==="US"?"USA":x.reg}</span></div><div class="gv">${x.v}</div><div class="gfoot">Digital code · Instant</div></div>`;
+  if(x.kind==='plus'){const [a,b]=TIER[x.tier];return `<div class="gift plus" style="background:linear-gradient(135deg,${b} 0%,${a} 70%)"><div class="gpat"></div><div class="gtop"><span class="gbrand">PS<b style="color:${b};background:${a}">+</b><small>${x.tier.toUpperCase()}</small></span></div><div class="gv" style="font-size:26px">${x.v}</div><div class="gfoot">Membership · ${REGIONS[x.reg].n}</div></div>`}
   return `<div class="gift gpc" style="background:${x.bg};color:${x.dark?'#1c1300':'#fff'}"><div class="gtop"><span class="gbrand" style="gap:8px">${x.dark?'':'<svg viewBox="0 0 40 44" width="20" height="22"><path d="M20 2C20 2 5 18.5 5 28a15 15 0 0 0 30 0C35 18.5 20 2 20 2Z" fill="#f2c14e"/><path d="M16.5 21.5 27.5 28l-11 6.5Z" fill="#1c1300"/></svg>'}GOLD PUMP</span></div><div class="gv">${x.v}<small>BHD</small></div><div class="gfoot">Gift card · Never expires</div></div>`;
 }
 function renderGifts(){
   document.querySelectorAll('#giftTabs button').forEach(b=>b.classList.toggle('on',b.dataset.gt===giftTab));
-  $('#gifts').innerHTML=GIFTS.filter(x=>x.kind===giftTab).map(x=>`
+  $('#regionRow').style.display=giftTab==='gp'?'none':'';
+  $('#regionRow').innerHTML='<span class="rl">Region</span>'+Object.entries(REGIONS).map(([k,R])=>`<button class="chip ${k===giftReg?'on':''}" data-reg="${k}">${R.f} ${R.n}</button>`).join('');
+  document.querySelector('#giftTabs [data-gt=psn]').textContent=`PSN ${REGIONS[giftReg].n}`;
+  $('#gifts').innerHTML=GIFTS.filter(x=>x.kind===giftTab&&(x.kind==='gp'||x.reg===giftReg)).map(x=>`
     <div class="gitem"><span class="tag flashtag" style="top:10px;left:10px">⚡ -10%</span>${x.hot?'<span class="tag best" style="top:10px;left:80px">POPULAR</span>':''}${giftArt(x)}
       <div class="ginfo"><div><b>${x.label}${x.kind==='psn'?' '+x.v:x.kind==='plus'?' · '+x.v:' · '+x.v+' BHD'}</b><span>${x.note}</span></div>
         <div class="gbuy"><div><span class="was" style="display:block;font-size:12px;color:var(--dim);text-decoration:line-through">${fmt(x.was)}</span><span class="now sora">${fmt(x.price)}</span></div><div style="display:flex;gap:6px"><button class="add" title="Add to cart" onclick="addToCart('${x.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button><button class="apay-mini" title="Buy with Apple Pay" onclick="applePay([{id:'${x.id}',plat:'Digital',ed:'Standard',qty:1}],true)">${APPLE}Pay</button></div></div>
@@ -1089,7 +1101,7 @@ function renderGifts(){
 function registerGifts(){
   GIFTS.forEach(x=>{if(!byId(x.id))GAMES.push({id:x.id,t:x.label+(x.kind==='psn'?' '+x.v:''),sub:x.kind==='psn'?'':x.kind==='plus'?x.v:x.v+' BHD',pub:x.kind==='gp'?'Gold Pump':'PlayStation Network',p:['Digital'],g:'Gift',price:x.price,was:x.was,r:5,n:0,y:2026,age:'3',c:['#0a0a0c','#f2c14e','#fff'],m:'rings',tags:[],d:x.note,hidden:true,gift:x})});
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b){giftTab=b.dataset.gt;renderGifts()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b){giftTab=b.dataset.gt;renderGifts()}const r=e.target.closest('[data-reg]');if(r){giftReg=r.dataset.reg;try{localStorage.setItem('gp_reg',giftReg)}catch(_){}renderGifts()}});
 
 /* ================= UI HELPERS ================= */
 let openEl=null;
